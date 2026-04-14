@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- ============================================= -->
+    <!-- META TAGS Y CONFIGURACIÓN DE LA PÁGINA        -->
+    <!-- ============================================= -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calculadora de suma y multiplicación de matrices — Versión Cliente">
+    <title>🧮 Matrices — Versión Cliente</title>
+
+    <!-- Fuente Inter de Google Fonts para tipografía moderna -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ============================================= */
+        /* RESET Y VARIABLES GLOBALES                    */
+        /* ============================================= */
+        
+        /* Variables CSS para mantener consistencia en colores y estilos */
+        :root {
+            --bg-primary: #0f0c29;       /* Fondo principal oscuro */
+            --bg-secondary: #302b63;     /* Fondo secundario */
+            --bg-tertiary: #24243e;      /* Fondo terciario */
+            --accent-cyan: #00d4ff;      /* Color de acento cian */
+            --accent-pink: #ff6ec7;      /* Color de acento rosa */
+            --accent-green: #00ff88;     /* Color de acento verde */
+            --text-primary: #ffffff;     /* Texto principal blanco */
+            --text-secondary: #a0a0b8;  /* Texto secundario gris */
+            --glass-bg: rgba(255, 255, 255, 0.05);  /* Fondo de cristal */
+            --glass-border: rgba(255, 255, 255, 0.1); /* Borde de cristal */
+            --error-color: #ff4757;      /* Color de error */
+            --success-color: #00ff88;    /* Color de éxito */
+        }
+
+        /* Reset de estilos por defecto del navegador */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ============================================= */
+        /* ESTILOS DEL CUERPO Y FONDO                   */
+        /* ============================================= */
+        body {
+            font-family: 'Inter', sans-serif;
+            /* Gradiente de fondo de tres colores */
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-tertiary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ============================================= */
+        /* ENCABEZADO                                    */
+        /* ============================================= */
+        header {
+            text-align: center;
+            padding: 2.5rem 1rem 1.5rem;
+            position: relative;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            /* Gradiente en el texto del título */
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Badge que indica la versión */
+        .version-badge {
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 50px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-pink));
+            color: #000;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            margin-top: 0.75rem;
+            font-size: 1rem;
+        }
+
+        /* ============================================= */
+        /* CONTENEDOR PRINCIPAL                          */
+        /* ============================================= */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem 3rem;
+        }
+
+        /* ============================================= */
+        /* TARJETAS CON EFECTO GLASSMORPHISM             */
+        /* ============================================= */
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            /* Efecto blur de cristal (glassmorphism) */
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            margin-bottom: 1.5rem;
+            /* Animación de entrada */
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        /* Animación de entrada desde abajo */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title .icon {
+            font-size: 1.4rem;
+        }
+
+        /* ============================================= */
+        /* SECCIÓN DE DIMENSIONES                        */
+        /* ============================================= */
+        .dimensions-grid {
+            display: grid;
+            /* 2 columnas: una para Matriz A, otra para Matriz B */
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        /* Responsivo: en pantallas chicas, una sola columna */
+        @media (max-width: 700px) {
+            .dimensions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .dim-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .dim-group label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--accent-cyan);
+        }
+
+        .dim-inputs {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .dim-inputs span {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* ============================================= */
+        /* INPUTS GENERALES                              */
+        /* ============================================= */
+        input[type="number"] {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            padding: 0.6rem 0.8rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            width: 80px;
+            text-align: center;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            outline: none;
+        }
+
+        /* Efecto al enfocar un input */
+        input[type="number"]:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15);
+        }
+
+        /* Estilo de error en inputs */
+        input[type="number"].input-error {
+            border-color: var(--error-color);
+            box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.15);
+            animation: shake 0.3s ease;
+        }
+
+        /* Animación de sacudida para errores */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* ============================================= */
+        /* BOTONES                                       */
+        /* ============================================= */
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Botón principal con gradiente cian */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-cyan), #0099cc);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.3);
+        }
+
+        /* Botón de acción con gradiente verde */
+        .btn-success {
+            background: linear-gradient(135deg, var(--accent-green), #00cc6a);
+            color: #000;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 255, 136, 0.3);
+        }
+
+        /* Botón secundario con gradiente rosa */
+        .btn-pink {
+            background: linear-gradient(135deg, var(--accent-pink), #cc5599);
+            color: #000;
+        }
+
+        .btn-pink:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 110, 199, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .buttons-row {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        /* Botón de generar centrado */
+        .generate-btn-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.25rem;
+        }
+
+        /* ============================================= */
+        /* CONTENEDOR DE MATRICES                        */
+        /* ============================================= */
+        .matrices-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 700px) {
+            .matrices-area {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .matrix-wrapper {
+            /* Animación de entrada con retardo */
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        .matrix-label {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+            color: var(--accent-pink);
+        }
+
+        /* Grid de la matriz: se adapta según las columnas */
+        .matrix-grid {
+            display: inline-grid;
+            gap: 6px;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+        }
+
+        /* Cada celda de la matriz */
+        .matrix-grid input {
+            width: 65px;
+            height: 42px;
+            text-align: center;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+        }
+
+        .matrix-grid input:focus {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.07);
+            box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.12);
+        }
+
+        .matrix-grid input.input-error {
+            border-color: var(--error-color);
+            background: rgba(255, 71, 87, 0.08);
+        }
+
+        /* ============================================= */
+        /* RESULTADO                                     */
+        /* ============================================= */
+        .result-section {
+            display: none; /* Se muestra al calcular */
+        }
+
+        .result-section.visible {
+            display: block;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .result-label {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--accent-green);
+            margin-bottom: 0.75rem;
+        }
+
+        /* Grid del resultado con fondo ligeramente diferente */
+        .result-grid {
+            display: inline-grid;
+            gap: 6px;
+            padding: 1rem;
+            background: rgba(0, 255, 136, 0.04);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 255, 136, 0.15);
+        }
+
+        /* Celdas del resultado (solo lectura) */
+        .result-cell {
+            width: 75px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 600;
+            background: rgba(0, 255, 136, 0.07);
+            border-radius: 8px;
+            color: var(--accent-green);
+            /* Animación de zoom al aparecer */
+            animation: popIn 0.3s ease forwards;
+        }
+
+        @keyframes popIn {
+            from {
+                opacity: 0;
+                transform: scale(0.7);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* ============================================= */
+        /* MENSAJES DE ERROR Y ÉXITO                     */
+        /* ============================================= */
+        .message {
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            font-weight: 500;
+            margin-top: 1rem;
+            display: none;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .message.visible {
+            display: block;
+        }
+
+        .message.error {
+            background: rgba(255, 71, 87, 0.12);
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            color: var(--error-color);
+        }
+
+        .message.success {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.25);
+            color: var(--success-color);
+        }
+
+        /* ============================================= */
+        /* PIE DE PÁGINA                                 */
+        /* ============================================= */
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        footer span {
+            color: var(--accent-pink);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================= -->
+    <!-- ENCABEZADO DE LA PÁGINA                       -->
+    <!-- ============================================= -->
+    <header>
+        <h1>🧮 Calculadora de Matrices</h1>
+        <span class="version-badge">📍 Versión Cliente</span>
+        <p>Suma y multiplicación de matrices con validación completa</p>
+    </header>
+
+    <!-- ============================================= -->
+    <!-- CONTENIDO PRINCIPAL                           -->
+    <!-- ============================================= -->
+    <div class="container">
+
+        <!-- =========================================== -->
+        <!-- SECCIÓN 1: DIMENSIONES DE LAS MATRICES      -->
+        <!-- =========================================== -->
+        <div class="glass-card">
+            <div class="card-title">
+                <span class="icon">📐</span>
+                Paso 1 — Definir dimensiones de las matrices
+            </div>
+            <div class="dimensions-grid">
+                <!-- Dimensiones de la Matriz A -->
+                <div class="dim-group">
+                    <label>Matriz A</label>
+                    <div class="dim-inputs">
+                        <span>Filas:</span>
+                        <input type="number" id="filasA" min="1" max="10" value="2" placeholder="Filas">
+                        <span>Columnas:</span>
+                        <input type="number" id="colsA" min="1" max="10" value="2" placeholder="Cols">
+                    </div>
+                </div>
+                <!-- Dimensiones de la Matriz B -->
+                <div class="dim-group">
+                    <label>Matriz B</label>
+                    <div class="dim-inputs">
+                        <span>Filas:</span>
+                        <input type="number" id="filasB" min="1" max="10" value="2" placeholder="Filas">
+                        <span>Columnas:</span>
+                        <input type="number" id="colsB" min="1" max="10" value="2" placeholder="Cols">
+                    </div>
+                </div>
+            </div>
+            <!-- Botón para generar las matrices -->
+            <div class="generate-btn-wrapper">
+                <button class="btn btn-primary" id="btnGenerar" onclick="generarMatrices()">
+                    ✨ Generar Matrices
+                </button>
+            </div>
+        </div>
+
+        <!-- =========================================== -->
+        <!-- SECCIÓN 2: INGRESO DE VALORES               -->
+        <!-- =========================================== -->
+        <div class="glass-card" id="inputSection" style="display:none;">
+            <div class="card-title">
+                <span class="icon">✏️</span>
+                Paso 2 — Cargar valores en las matrices
+            </div>
+            <div class="matrices-area">
+                <!-- Contenedor donde se dibujará la Matriz A -->
+                <div class="matrix-wrapper">
+                    <div class="matrix-label">Matriz A</div>
+                    <div class="matrix-grid" id="gridA"></div>
+                </div>
+                <!-- Contenedor donde se dibujará la Matriz B -->
+                <div class="matrix-wrapper" style="animation-delay: 0.1s;">
+                    <div class="matrix-label">Matriz B</div>
+                    <div class="matrix-grid" id="gridB"></div>
+                </div>
+            </div>
+            <!-- Botones de operaciones -->
+            <div class="buttons-row">
+                <button class="btn btn-success" id="btnSumar" onclick="calcular('suma')">
+                    ➕ Sumar Matrices
+                </button>
+                <button class="btn btn-pink" id="btnMultiplicar" onclick="calcular('multiplicacion')">
+                    ✖️ Multiplicar Matrices
+                </button>
+            </div>
+            <!-- Mensaje de error o éxito -->
+            <div class="message" id="mensaje"></div>
+        </div>
+
+        <!-- =========================================== -->
+        <!-- SECCIÓN 3: RESULTADO                        -->
+        <!-- =========================================== -->
+        <div class="glass-card result-section" id="resultSection">
+            <div class="card-title">
+                <span class="icon">📊</span>
+                Resultado
+            </div>
+            <div class="result-label" id="resultLabel"></div>
+            <div class="result-grid" id="resultGrid"></div>
+        </div>
+
+    </div>
+
+    <!-- ============================================= -->
+    <!-- PIE DE PÁGINA                                 -->
+    <!-- ============================================= -->
+    <footer>
+        Calculadora de Matrices &mdash; Versión <span>Cliente</span> &mdash; Seminario IPF 2026
+    </footer>
+
+    <!-- ============================================= -->
+    <!-- JAVASCRIPT — LÓGICA DE LA APLICACIÓN          -->
+    <!-- ============================================= -->
+    <script>
+        /**
+         * =============================================
+         * VARIABLES GLOBALES
+         * =============================================
+         * Almacenan las dimensiones actuales de cada matriz.
+         */
+        let filasA = 0, colsA = 0;
+        let filasB = 0, colsB = 0;
+
+        /**
+         * =============================================
+         * FUNCIÓN: generarMatrices()
+         * =============================================
+         * Lee las dimensiones ingresadas por el usuario,
+         * valida que sean números positivos, y dibuja los
+         * grids de inputs para las dos matrices.
+         */
+        function generarMatrices() {
+            // Leer valores de los inputs de dimensiones
+            filasA = parseInt(document.getElementById('filasA').value);
+            colsA  = parseInt(document.getElementById('colsA').value);
+            filasB = parseInt(document.getElementById('filasB').value);
+            colsB  = parseInt(document.getElementById('colsB').value);
+
+            // Validar que las dimensiones sean números positivos
+            if (!validarDimensiones(filasA, colsA, filasB, colsB)) {
+                mostrarMensaje('⚠️ Las dimensiones deben ser números enteros mayores a 0 y menores o iguales a 10.', 'error');
+                return;
+            }
+
+            // Dibujar las grillas de inputs para ambas matrices
+            dibujarMatriz('gridA', filasA, colsA, 'A');
+            dibujarMatriz('gridB', filasB, colsB, 'B');
+
+            // Mostrar la sección de ingreso de valores
+            document.getElementById('inputSection').style.display = 'block';
+
+            // Ocultar el resultado anterior si existe
+            document.getElementById('resultSection').classList.remove('visible');
+
+            // Limpiar mensajes previos
+            ocultarMensaje();
+        }
+
+        /**
+         * =============================================
+         * FUNCIÓN: validarDimensiones(fA, cA, fB, cB)
+         * =============================================
+         * Verifica que todas las dimensiones sean enteros
+         * positivos entre 1 y 10.
+         * 
+         * @param {number} fA - Filas de la Matriz A
+         * @param {number} cA - Columnas de la Matriz A
+         * @param {number} fB - Filas de la Matriz B
+         * @param {number} cB - Columnas de la Matriz B
+         * @returns {boolean} true si todas las dimensiones son válidas
+         */
+        function validarDimensiones(fA, cA, fB, cB) {
+            return [fA, cA, fB, cB].every(val => 
+                Number.isInteger(val) && val >= 1 && val <= 10
+            );
+        }
+
+        /**
+         * =============================================
+         * FUNCIÓN: dibujarMatriz(containerId, filas, cols, nombre)
+         * =============================================
+         * Genera un grid de inputs dentro del contenedor indicado.
+         * Cada input tiene un id con formato: "celda_{nombre}_{fila}_{col}"
+         * para poder leerlos después.
+         * 
+         * @param {string} containerId - ID del div contenedor
+         * @param {number} filas - Cantidad de filas
+         * @param {number} cols - Cantidad de columnas
+         * @param {string} nombre - Identificador de la matriz ('A' o 'B')
+         */
+        function dibujarMatriz(containerId, filas, cols, nombre) {
+            const container = document.getElementById(containerId);
+            // Limpiar el contenido anterior
+            container.innerHTML = '';
+            // Configurar el grid CSS con la cantidad de columnas correspondiente
+            container.style.gridTemplateColumns = `repeat(${cols}, 65px)`;
+
+            // Crear un input por cada celda [fila][columna]
+            for (let i = 0; i < filas; i++) {
+                for (let j = 0; j < cols; j++) {
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.id = `celda_${nombre}_${i}_${j}`;
+                    input.placeholder = `${nombre}[${i}][${j}]`;
+                    input.setAttribute('aria-label', `Matriz ${nombre} fila ${i} columna ${j}`);
+                    container.appendChild(input);
+                }
+            }
+        }
+
+        /**
+         * =============================================
+         * FUNCIÓN: leerMatriz(nombre, filas, cols)
+         * =============================================
+         * Lee todos los valores de una matriz desde los inputs del DOM.
+         * Valida que todos los campos estén completos y sean numéricos.
+         * 
+         * @param {string} nombre - Identificador de la matriz ('A' o 'B')
+         * @param {number} filas - Cantidad de filas
+         * @param {number} cols - Cantidad de columnas
+         * @returns {number[][]|null} La matriz como array 2D, o null si hay errores
+         * 
+         * Estructura de la matriz devuelta:
+         * [
+         *   [valor_0_0, valor_0_1, ..., valor_0_(cols-1)],   ← fila 0
+         *   [valor_1_0, valor_1_1, ..., valor_1_(cols-1)],   ← fila 1
+         *   ...
+         *   [valor_(filas-1)_0, ..., valor_(filas-1)_(cols-1)] ← última fila
+         * ]
+         */
+        function leerMatriz(nombre, filas, cols) {
+            // Inicializar la matriz vacía (array de arrays)
+            const matriz = [];
+            let hayError = false;
+
+            for (let i = 0; i < filas; i++) {
+                const fila = []; // Array para la fila actual
+                for (let j = 0; j < cols; j++) {
+                    const input = document.getElementById(`celda_${nombre}_${i}_${j}`);
+                    const valor = input.value.trim();
+
+                    // Validar que el campo no esté vacío
+                    if (valor === '') {
+                        input.classList.add('input-error');
+                        hayError = true;
+                        continue;
+                    }
+
+                    // Validar que el valor sea numérico
+                    const numero = parseFloat(valor);
+                    if (isNaN(numero)) {
+                        input.classList.add('input-error');
+                        hayError = true;
+                        continue;
+                    }
+
+                    // Si pasa las validaciones, quitar estilo de error y agregar a la fila
+                    input.classList.remove('input-error');
+                    fila.push(numero);
+                }
+                matriz.push(fila);
+            }
+
+            // Si hubo algún error, devolver null
+            if (hayError) return null;
+
+            return matriz;
+        }
+
+        /**
+         * =============================================
+         * FUNCIÓN: sumarMatrices(A, B)
+         * =============================================
+         * Suma dos matrices elemento a elemento.
+         * Requisito: ambas matrices deben tener las mismas dimensiones.
+         * 
+         * Fórmula: C[i][j] = A[i][j] + B[i][j]
+         * 
+         * @param {number[][]} A - Primera matriz
+         * @param {number[][]} B - Segunda matriz
+         * @returns {number[][]} Matriz resultado de la suma
+         */
+        function sumarMatrices(A, B) {
+            const filas = A.length;    // Cantidad de filas
+            const cols = A[0].length;  // Cantidad de columnas
+            // Crear la matriz resultado inicializada con ceros
+            const resultado = [];
+
+            for (let i = 0; i < filas; i++) {
+                const fila = [];
+                for (let j = 0; j < cols; j++) {
+                    // Sumar elemento a elemento
+                    fila.push(A[i][j] + B[i][j]);
+                }
+                resultado.push(fila);
+            }
+
+            return resultado;
+        }
+
+        /**
+         * =============================================
+         * FUNCIÓN: multiplicarMatrices(A, B)
+         * =============================================
+         * Multiplica dos matrices usando el algoritmo estándar.
+         * Requisito: columnas de A deben ser iguales a filas de B.
+         * 
+         * Resultado: Matriz de dimensiones (filas de A) x (columnas de B)
+         * Fórmula: C[i][j] = Σ (A[i][k] * B[k][j]) para k = 0..n-1
+         * 
+         * @param {number[][]} A - Primera matriz (m x n)
+         * @param {number[][]} B - Segunda matriz (n x p)
+         * @returns {number[][]} Matriz resultado (m x p)
+         */
+        function multiplicarMatrices(A, B) {
+            const filasA = A.length;     // m: filas de A
+            const colsA = A[0].length;   // n: columnas de A (= filas de B)
+            const colsB = B[0].length;   // p: columnas de B
+            const resultado = [];
+
+            for (let i = 0; i < filasA; i++) {
+                const fila = [];
+                for (let j = 0; j < colsB; j++) {
+                    let suma = 0;
+                    // Sumatoria de A[i][k] * B[k][j]
+                    for (let k = 0; k < colsA; k++) {
+                        suma += A[i][k] * B[k][j];
+                    }
+                    fila.push(suma);
+                }
+                resultado.push(fila);
+            }
+
+            return resultado;
+        }
+
+        /**
+         * =============================================
+         * FUNCIÓN: calcular(operacion)
+         * =============================================
+         * Función principal que coordina todo el proceso:
+         * 1. Lee las matrices de los inputs
+         * 2. Valida los datos
+         * 3. Verificar compatibilidad de dimensiones
+         * 4. Ejecuta la operación (suma o multiplicación)
+         * 5. Muestra el resultado
+         * 
+         * @param {string} operacion - 'suma' o 'multiplicacion'
+         */
+        function calcular(operacion) {
+            // Limpiar mensajes y errores previos
+            ocultarMensaje();
+
+            // Paso 1: Leer los valores de ambas matrices
+            const matrizA = leerMatriz('A', filasA, colsA);
+            const matrizB = leerMatriz('B', filasB, colsB);
+
+            // Paso 2: Verificar que todos los campos estén completos y sean numéricos
+            if (matrizA === null || matrizB === null) {
+                mostrarMensaje('❌ Todos los campos deben estar completos y contener valores numéricos.', 'error');
+                return;
+            }
+
+            // Paso 3: Verificar compatibilidad de dimensiones según la operación
+            if (operacion === 'suma') {
+                // Para sumar, ambas matrices deben tener las mismas dimensiones
+                if (filasA !== filasB || colsA !== colsB) {
+                    mostrarMensaje('❌ Para sumar, ambas matrices deben tener las mismas dimensiones. ' +
+                        `Matriz A: ${filasA}×${colsA}, Matriz B: ${filasB}×${colsB}`, 'error');
+                    return;
+                }
+            } else if (operacion === 'multiplicacion') {
+                // Para multiplicar, las columnas de A deben ser igual a las filas de B
+                if (colsA !== filasB) {
+                    mostrarMensaje('❌ Para multiplicar, las columnas de A deben ser iguales a las filas de B. ' +
+                        `Columnas de A: ${colsA}, Filas de B: ${filasB}`, 'error');
+                    return;
+                }
+            }
+
+            // Paso 4: Ejecutar la operación
+            let resultado;
+            let textoOperacion;
+
+            if (operacion === 'suma') {
+                resultado = sumarMatrices(matrizA, matrizB);
+                textoOperacion = `Suma (A + B) → Resultado: ${resultado.length}×${resultado[0].length}`;
+            } else {
+                resultado = multiplicarMatrices(matrizA, matrizB);
+                textoOperacion = `Multiplicación (A × B) → Resultado: ${resultado.length}×${resultado[0].length}`;
+            }
+
+            // Paso 5: Mostrar el resultado en pantalla
+            mostrarResultado(resultado, textoOperacion);
+            mostrarMensaje('✅ Operación realizada con éxito.', 'success');
+        }
+
+        /**
+         * =============================================
+         * FUNCIÓN: mostrarResultado(matriz, texto)
+         * =============================================
+         * Dibuja la matriz resultado en el DOM con celdas
+         * de solo lectura y estilos especiales.
+         * 
+         * @param {number[][]} matriz - La matriz resultado
+         * @param {string} texto - Texto descriptivo de la operación
+         */
+        function mostrarResultado(matriz, texto) {
+            const section = document.getElementById('resultSection');
+            const label = document.getElementById('resultLabel');
+            const grid = document.getElementById('resultGrid');
+
+            // Actualizar el texto de la operación
+            label.textContent = texto;
+
+            // Limpiar el grid anterior
+            grid.innerHTML = '';
+
+            // Configurar las columnas del grid
+            const cols = matriz[0].length;
+            grid.style.gridTemplateColumns = `repeat(${cols}, 75px)`;
+
+            // Crear las celdas del resultado
+            for (let i = 0; i < matriz.length; i++) {
+                for (let j = 0; j < cols; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'result-cell';
+                    // Retardo en la animación para efecto visual
+                    cell.style.animationDelay = `${(i * cols + j) * 0.05}s`;
+                    // Mostrar el número redondeado a 2 decimales si tiene decimales
+                    cell.textContent = Number.isInteger(matriz[i][j]) 
+                        ? matriz[i][j] 
+                        : matriz[i][j].toFixed(2);
+                    grid.appendChild(cell);
+                }
+            }
+
+            // Hacer visible la sección de resultado con animación
+            section.classList.add('visible');
+
+            // Hacer scroll suave hacia el resultado
+            section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        /**
+         * =============================================
+         * FUNCIÓN: mostrarMensaje(texto, tipo)
+         * =============================================
+         * Muestra un mensaje de error o éxito al usuario.
+         * 
+         * @param {string} texto - Contenido del mensaje
+         * @param {string} tipo - 'error' o 'success'
+         */
+        function mostrarMensaje(texto, tipo) {
+            const msg = document.getElementById('mensaje');
+            msg.textContent = texto;
+            msg.className = `message visible ${tipo}`;
+        }
+
+        /**
+         * =============================================
+         * FUNCIÓN: ocultarMensaje()
+         * =============================================
+         * Oculta el mensaje actual y limpia estilos de error
+         * de todos los inputs de las matrices.
+         */
+        function ocultarMensaje() {
+            const msg = document.getElementById('mensaje');
+            msg.className = 'message';
+            // También quitar bordes de error de los inputs
+            document.querySelectorAll('.matrix-grid input.input-error').forEach(input => {
+                input.classList.remove('input-error');
+            });
+        }
+    </script>
+
+</body>
+</html>

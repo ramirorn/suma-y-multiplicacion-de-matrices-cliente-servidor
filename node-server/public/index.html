@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- ============================================= -->
+    <!-- META TAGS Y CONFIGURACIÓN DE LA PÁGINA        -->
+    <!-- ============================================= -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calculadora de suma y multiplicación de matrices — Versión Node.js">
+    <title>🧮 Matrices — Node.js Server</title>
+
+    <!-- Fuente Inter de Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        /* ============================================= */
+        /* RESET Y VARIABLES GLOBALES                    */
+        /* ============================================= */
+        :root {
+            --bg-primary: #0f0c29;
+            --bg-secondary: #302b63;
+            --bg-tertiary: #24243e;
+            --accent-cyan: #00d4ff;
+            --accent-pink: #ff6ec7;
+            --accent-green: #00ff88;
+            --accent-orange: #ff9f43;
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b8;
+            --glass-bg: rgba(255, 255, 255, 0.05);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --error-color: #ff4757;
+            --success-color: #00ff88;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* ============================================= */
+        /* ESTILOS DEL CUERPO Y FONDO                    */
+        /* ============================================= */
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-tertiary) 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ============================================= */
+        /* ENCABEZADO                                    */
+        /* ============================================= */
+        header {
+            text-align: center;
+            padding: 2.5rem 1rem 1.5rem;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Badge que indica versión Node.js — color naranja */
+        .version-badge {
+            display: inline-block;
+            padding: 0.3rem 1rem;
+            border-radius: 50px;
+            background: linear-gradient(135deg, var(--accent-orange), #e67e22);
+            color: #000;
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        header p {
+            color: var(--text-secondary);
+            margin-top: 0.75rem;
+            font-size: 1rem;
+        }
+
+        /* ============================================= */
+        /* CONTENEDOR PRINCIPAL                          */
+        /* ============================================= */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 1.5rem 3rem;
+        }
+
+        /* ============================================= */
+        /* TARJETAS GLASSMORPHISM                        */
+        /* ============================================= */
+        .glass-card {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            margin-bottom: 1.5rem;
+            animation: fadeInUp 0.5s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title .icon { font-size: 1.4rem; }
+
+        /* ============================================= */
+        /* SECCIÓN DE DIMENSIONES                        */
+        /* ============================================= */
+        .dimensions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 700px) {
+            .dimensions-grid { grid-template-columns: 1fr; }
+        }
+
+        .dim-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .dim-group label {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--accent-cyan);
+        }
+
+        .dim-inputs {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .dim-inputs span {
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* ============================================= */
+        /* INPUTS                                        */
+        /* ============================================= */
+        input[type="number"] {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            padding: 0.6rem 0.8rem;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            width: 80px;
+            text-align: center;
+            transition: border-color 0.3s, box-shadow 0.3s;
+            outline: none;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.15);
+        }
+
+        input[type="number"].input-error {
+            border-color: var(--error-color);
+            box-shadow: 0 0 0 3px rgba(255, 71, 87, 0.15);
+            animation: shake 0.3s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        /* ============================================= */
+        /* BOTONES                                       */
+        /* ============================================= */
+        .btn {
+            padding: 0.7rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-cyan), #0099cc);
+            color: #000;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 212, 255, 0.3);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--accent-green), #00cc6a);
+            color: #000;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 255, 136, 0.3);
+        }
+
+        .btn-pink {
+            background: linear-gradient(135deg, var(--accent-pink), #cc5599);
+            color: #000;
+        }
+
+        .btn-pink:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 110, 199, 0.3);
+        }
+
+        .btn:active { transform: translateY(0); }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .buttons-row {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .generate-btn-wrapper {
+            display: flex;
+            justify-content: center;
+            margin-top: 1.25rem;
+        }
+
+        /* ============================================= */
+        /* MATRICES                                      */
+        /* ============================================= */
+        .matrices-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 700px) {
+            .matrices-area { grid-template-columns: 1fr; }
+        }
+
+        .matrix-wrapper { animation: fadeInUp 0.5s ease forwards; }
+
+        .matrix-label {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+            color: var(--accent-pink);
+        }
+
+        .matrix-grid {
+            display: inline-grid;
+            gap: 6px;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .matrix-grid input {
+            width: 65px;
+            height: 42px;
+            text-align: center;
+            font-size: 1rem;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            outline: none;
+            transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+        }
+
+        .matrix-grid input:focus {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 212, 255, 0.07);
+            box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.12);
+        }
+
+        .matrix-grid input.input-error {
+            border-color: var(--error-color);
+            background: rgba(255, 71, 87, 0.08);
+        }
+
+        /* ============================================= */
+        /* RESULTADO                                     */
+        /* ============================================= */
+        .result-section { display: none; }
+        .result-section.visible {
+            display: block;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .result-label {
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--accent-green);
+            margin-bottom: 0.75rem;
+        }
+
+        .result-grid {
+            display: inline-grid;
+            gap: 6px;
+            padding: 1rem;
+            background: rgba(0, 255, 136, 0.04);
+            border-radius: 12px;
+            border: 1px solid rgba(0, 255, 136, 0.15);
+        }
+
+        .result-cell {
+            width: 75px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            font-weight: 600;
+            background: rgba(0, 255, 136, 0.07);
+            border-radius: 8px;
+            color: var(--accent-green);
+            animation: popIn 0.3s ease forwards;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.7); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* ============================================= */
+        /* MENSAJES                                      */
+        /* ============================================= */
+        .message {
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            font-weight: 500;
+            margin-top: 1rem;
+            display: none;
+            animation: fadeInUp 0.3s ease;
+        }
+
+        .message.visible { display: block; }
+
+        .message.error {
+            background: rgba(255, 71, 87, 0.12);
+            border: 1px solid rgba(255, 71, 87, 0.3);
+            color: var(--error-color);
+        }
+
+        .message.success {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.25);
+            color: var(--success-color);
+        }
+
+        /* Indicador de que se está procesando en el servidor */
+        .loading {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-top-color: var(--accent-cyan);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-right: 0.5rem;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* ============================================= */
+        /* PIE DE PÁGINA                                 */
+        /* ============================================= */
+        footer {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+        }
+
+        footer span { color: var(--accent-orange); }
+    </style>
+</head>
+<body>
+
+    <!-- ============================================= -->
+    <!-- ENCABEZADO                                    -->
+    <!-- ============================================= -->
+    <header>
+        <h1>🧮 Calculadora de Matrices</h1>
+        <span class="version-badge">🟢 Node.js Server</span>
+        <p>Las operaciones se procesan en el servidor Node.js (Express)</p>
+    </header>
+
+    <!-- ============================================= -->
+    <!-- CONTENIDO PRINCIPAL                           -->
+    <!-- ============================================= -->
+    <div class="container">
+
+        <!-- PASO 1: DIMENSIONES -->
+        <div class="glass-card">
+            <div class="card-title">
+                <span class="icon">📐</span>
+                Paso 1 — Definir dimensiones de las matrices
+            </div>
+            <div class="dimensions-grid">
+                <div class="dim-group">
+                    <label>Matriz A</label>
+                    <div class="dim-inputs">
+                        <span>Filas:</span>
+                        <input type="number" id="filasA" min="1" max="10" value="2">
+                        <span>Columnas:</span>
+                        <input type="number" id="colsA" min="1" max="10" value="2">
+                    </div>
+                </div>
+                <div class="dim-group">
+                    <label>Matriz B</label>
+                    <div class="dim-inputs">
+                        <span>Filas:</span>
+                        <input type="number" id="filasB" min="1" max="10" value="2">
+                        <span>Columnas:</span>
+                        <input type="number" id="colsB" min="1" max="10" value="2">
+                    </div>
+                </div>
+            </div>
+            <div class="generate-btn-wrapper">
+                <button class="btn btn-primary" id="btnGenerar" onclick="generarMatrices()">
+                    ✨ Generar Matrices
+                </button>
+            </div>
+        </div>
+
+        <!-- PASO 2: CARGA DE VALORES -->
+        <div class="glass-card" id="inputSection" style="display:none;">
+            <div class="card-title">
+                <span class="icon">✏️</span>
+                Paso 2 — Cargar valores en las matrices
+            </div>
+            <div class="matrices-area">
+                <div class="matrix-wrapper">
+                    <div class="matrix-label">Matriz A</div>
+                    <div class="matrix-grid" id="gridA"></div>
+                </div>
+                <div class="matrix-wrapper">
+                    <div class="matrix-label">Matriz B</div>
+                    <div class="matrix-grid" id="gridB"></div>
+                </div>
+            </div>
+            <div class="buttons-row">
+                <button class="btn btn-success" id="btnSumar" onclick="calcular('suma')">
+                    ➕ Sumar Matrices
+                </button>
+                <button class="btn btn-pink" id="btnMultiplicar" onclick="calcular('multiplicacion')">
+                    ✖️ Multiplicar Matrices
+                </button>
+            </div>
+            <div class="message" id="mensaje"></div>
+        </div>
+
+        <!-- PASO 3: RESULTADO -->
+        <div class="glass-card result-section" id="resultSection">
+            <div class="card-title">
+                <span class="icon">📊</span>
+                Resultado <small style="color: var(--accent-orange); font-weight: 400; font-size: 0.75rem; margin-left: 0.5rem;">(calculado en el servidor Node.js)</small>
+            </div>
+            <div class="result-label" id="resultLabel"></div>
+            <div class="result-grid" id="resultGrid"></div>
+        </div>
+
+    </div>
+
+    <!-- ============================================= -->
+    <!-- PIE DE PÁGINA                                 -->
+    <!-- ============================================= -->
+    <footer>
+        Calculadora de Matrices &mdash; Versión <span>Node.js</span> &mdash; Seminario IPF 2026
+    </footer>
+
+    <!-- ============================================= -->
+    <!-- JAVASCRIPT — LÓGICA DEL FRONTEND              -->
+    <!-- ============================================= -->
+    <script>
+        /**
+         * =============================================
+         * VARIABLES GLOBALES
+         * =============================================
+         */
+        let filasA = 0, colsA = 0;
+        let filasB = 0, colsB = 0;
+
+        /**
+         * generarMatrices()
+         * ------------------
+         * Lee las dimensiones y dibuja los grids de inputs.
+         * (Misma lógica que la versión cliente)
+         */
+        function generarMatrices() {
+            filasA = parseInt(document.getElementById('filasA').value);
+            colsA  = parseInt(document.getElementById('colsA').value);
+            filasB = parseInt(document.getElementById('filasB').value);
+            colsB  = parseInt(document.getElementById('colsB').value);
+
+            // Validar dimensiones
+            if (!validarDimensiones(filasA, colsA, filasB, colsB)) {
+                mostrarMensaje('⚠️ Las dimensiones deben ser números enteros mayores a 0 y menores o iguales a 10.', 'error');
+                return;
+            }
+
+            // Dibujar las grillas
+            dibujarMatriz('gridA', filasA, colsA, 'A');
+            dibujarMatriz('gridB', filasB, colsB, 'B');
+
+            // Mostrar sección de inputs
+            document.getElementById('inputSection').style.display = 'block';
+            document.getElementById('resultSection').classList.remove('visible');
+            ocultarMensaje();
+        }
+
+        /**
+         * validarDimensiones(fA, cA, fB, cB)
+         * ------------------------------------
+         * Verifica que todas las dimensiones sean enteros positivos (1-10).
+         */
+        function validarDimensiones(fA, cA, fB, cB) {
+            return [fA, cA, fB, cB].every(val =>
+                Number.isInteger(val) && val >= 1 && val <= 10
+            );
+        }
+
+        /**
+         * dibujarMatriz(containerId, filas, cols, nombre)
+         * -------------------------------------------------
+         * Genera un grid de inputs para una matriz.
+         */
+        function dibujarMatriz(containerId, filas, cols, nombre) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            container.style.gridTemplateColumns = `repeat(${cols}, 65px)`;
+
+            for (let i = 0; i < filas; i++) {
+                for (let j = 0; j < cols; j++) {
+                    const input = document.createElement('input');
+                    input.type = 'number';
+                    input.id = `celda_${nombre}_${i}_${j}`;
+                    input.placeholder = `${nombre}[${i}][${j}]`;
+                    container.appendChild(input);
+                }
+            }
+        }
+
+        /**
+         * leerMatriz(nombre, filas, cols)
+         * --------------------------------
+         * Lee los valores de una matriz desde los inputs del DOM.
+         * Valida que todos los campos estén completos y sean numéricos.
+         * 
+         * @returns {number[][]|null} Matriz como array 2D o null si hay errores
+         */
+        function leerMatriz(nombre, filas, cols) {
+            const matriz = [];
+            let hayError = false;
+
+            for (let i = 0; i < filas; i++) {
+                const fila = [];
+                for (let j = 0; j < cols; j++) {
+                    const input = document.getElementById(`celda_${nombre}_${i}_${j}`);
+                    const valor = input.value.trim();
+
+                    // Verificar que no esté vacío
+                    if (valor === '') {
+                        input.classList.add('input-error');
+                        hayError = true;
+                        continue;
+                    }
+
+                    // Verificar que sea numérico
+                    const numero = parseFloat(valor);
+                    if (isNaN(numero)) {
+                        input.classList.add('input-error');
+                        hayError = true;
+                        continue;
+                    }
+
+                    input.classList.remove('input-error');
+                    fila.push(numero);
+                }
+                matriz.push(fila);
+            }
+
+            if (hayError) return null;
+            return matriz;
+        }
+
+        /**
+         * =============================================
+         * FUNCIÓN PRINCIPAL: calcular(operacion)
+         * =============================================
+         * En esta versión CLIENTE-SERVIDOR, las operaciones
+         * NO se calculan localmente. En su lugar:
+         * 1. Se leen y validan las matrices en el frontend
+         * 2. Se envían al servidor Node.js vía fetch (POST)
+         * 3. El servidor calcula y devuelve el resultado
+         * 4. Se muestra el resultado en pantalla
+         * 
+         * @param {string} operacion - 'suma' o 'multiplicacion'
+         */
+        async function calcular(operacion) {
+            ocultarMensaje();
+
+            // Paso 1: Leer las matrices de los inputs
+            const matrizA = leerMatriz('A', filasA, colsA);
+            const matrizB = leerMatriz('B', filasB, colsB);
+
+            // Paso 2: Validar que estén completas y sean numéricas
+            if (matrizA === null || matrizB === null) {
+                mostrarMensaje('❌ Todos los campos deben estar completos y contener valores numéricos.', 'error');
+                return;
+            }
+
+            // Determinar el endpoint según la operación
+            const endpoint = operacion === 'suma' ? '/api/sumar' : '/api/multiplicar';
+
+            // Mostrar indicador de carga
+            mostrarMensaje('<span class="loading"></span> Enviando al servidor Node.js...', 'success');
+
+            // Deshabilitar botones mientras se procesa
+            document.getElementById('btnSumar').disabled = true;
+            document.getElementById('btnMultiplicar').disabled = true;
+
+            try {
+                // Paso 3: Enviar las matrices al servidor
+                // Se envía un POST con las matrices como JSON
+                const respuesta = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ matrizA, matrizB })
+                });
+
+                // Parsear la respuesta del servidor
+                const datos = await respuesta.json();
+
+                // Verificar si el servidor devolvió un error
+                if (!respuesta.ok) {
+                    mostrarMensaje(`❌ Error del servidor: ${datos.error}`, 'error');
+                    return;
+                }
+
+                // Paso 4: Mostrar el resultado recibido del servidor
+                const textoOp = operacion === 'suma'
+                    ? `Suma (A + B) → Resultado: ${datos.dimensiones}`
+                    : `Multiplicación (A × B) → Resultado: ${datos.dimensiones}`;
+
+                mostrarResultado(datos.resultado, textoOp);
+                mostrarMensaje('✅ Operación realizada con éxito en el servidor Node.js.', 'success');
+
+            } catch (error) {
+                // Error de conexión (servidor no disponible, etc.)
+                mostrarMensaje(`❌ Error de conexión: ${error.message}. ¿Está corriendo el servidor?`, 'error');
+            } finally {
+                // Re-habilitar botones
+                document.getElementById('btnSumar').disabled = false;
+                document.getElementById('btnMultiplicar').disabled = false;
+            }
+        }
+
+        /**
+         * mostrarResultado(matriz, texto)
+         * --------------------------------
+         * Renderiza la matriz resultado en el DOM.
+         */
+        function mostrarResultado(matriz, texto) {
+            const section = document.getElementById('resultSection');
+            const label = document.getElementById('resultLabel');
+            const grid = document.getElementById('resultGrid');
+
+            label.textContent = texto;
+            grid.innerHTML = '';
+
+            const cols = matriz[0].length;
+            grid.style.gridTemplateColumns = `repeat(${cols}, 75px)`;
+
+            for (let i = 0; i < matriz.length; i++) {
+                for (let j = 0; j < cols; j++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'result-cell';
+                    cell.style.animationDelay = `${(i * cols + j) * 0.05}s`;
+                    cell.textContent = Number.isInteger(matriz[i][j])
+                        ? matriz[i][j]
+                        : parseFloat(matriz[i][j].toFixed(2));
+                    grid.appendChild(cell);
+                }
+            }
+
+            section.classList.add('visible');
+            section.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        /**
+         * mostrarMensaje(texto, tipo)
+         * ----------------------------
+         * Muestra un mensaje de error o éxito.
+         */
+        function mostrarMensaje(texto, tipo) {
+            const msg = document.getElementById('mensaje');
+            msg.innerHTML = texto;
+            msg.className = `message visible ${tipo}`;
+        }
+
+        /**
+         * ocultarMensaje()
+         * -----------------
+         * Oculta el mensaje y limpia errores visuales.
+         */
+        function ocultarMensaje() {
+            const msg = document.getElementById('mensaje');
+            msg.className = 'message';
+            document.querySelectorAll('.matrix-grid input.input-error').forEach(input => {
+                input.classList.remove('input-error');
+            });
+        }
+    </script>
+
+</body>
+</html>
